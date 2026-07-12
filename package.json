@@ -1,0 +1,9 @@
+{
+  "name": "alivenpcs-web-ec-creator",
+  "version": "1.0.0",
+  "description": "Client-side web app for building no-DLL AliveNPCs Experimental Content packs and downloading them as ZIPs.",
+  "scripts": {
+    "test": "node test/generator.test.js"
+  },
+  "license": "MIT"
+}

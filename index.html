@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" data-ui-lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AliveNPCs EC Pack Creator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <span class="logo">AliveNPCs</span>
+    <h1 data-i18n="app.title">EC Pack Creator (No-DLL)</h1>
+    <span class="badge">v1.0</span>
+    <select id="uiLang" class="ui-lang-select" title="Interface language">
+      <option value="en">English</option>
+      <option value="pt-BR">Português (BR)</option>
+    </select>
+  </div>
+  <p class="header-sub" data-i18n="app.subtitle">Build a Stardew Valley AliveNPCs Experimental Content pack in your browser, then download it as a ready-to-install .zip</p>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab-btn active" data-tab="basic" data-i18n="tab.basic">1. Basics</button>
+  <button class="tab-btn" data-tab="prompts" data-i18n="tab.prompts">2. Prompts</button>
+  <button class="tab-btn" data-tab="actions" data-i18n="tab.actions">3. Actions</button>
+  <button class="tab-btn" data-tab="scene" data-i18n="tab.scene">4. Scene</button>
+  <button class="tab-btn" data-tab="safety" data-i18n="tab.safety">5. Safety</button>
+  <button class="tab-btn" data-tab="i18n" data-i18n="tab.i18n">6. Languages</button>
+  <button class="tab-btn" data-tab="export" data-i18n="tab.export">7. Export</button>
+</nav>
+
+<main id="app">
+
+  <!-- ============ TAB: BASIC ============ -->
+  <section class="tab-panel active" id="tab-basic">
+    <div class="card">
+      <h2 data-i18n="basic.heading">Mod & Author Info</h2>
+      <p class="hint" data-i18n="basic.hint">This identifies your content pack. The UniqueID must be globally unique.</p>
+
+      <div class="field">
+        <label for="authorName" data-i18n="basic.authorName">Author Name <span class="req">*</span></label>
+        <input type="text" id="authorName" placeholder="e.g. Lucas, Junji, YourAlias" />
+        <small class="field-help" id="authorNameHelp" data-i18n-html="basic.authorName.help">Used in UniqueID and manifest author field. Choose something distinctive.</small>
+      </div>
+
+      <div class="field">
+        <label for="modeName" data-i18n="basic.modeName">Mode Name <span class="req">*</span></label>
+        <input type="text" id="modeName" placeholder="e.g. Witch Mode, Detective Mode, Mayor Mode" />
+      </div>
+
+      <div class="field">
+        <label for="modeTitle" data-i18n="basic.modeTitle">Mode Title (for mode ID) <span class="req">*</span></label>
+        <input type="text" id="modeTitle" placeholder="e.g. Witch, Detective, Mayor" />
+        <small class="field-help" data-i18n="basic.modeTitle.help">Short title used in the mode ID. Usually 1-2 words, no spaces.</small>
+      </div>
+
+      <div class="field">
+        <label for="modeSlug" data-i18n="basic.modeSlug">Mode Slug <span class="req">*</span></label>
+        <input type="text" id="modeSlug" placeholder="witch_mode" />
+        <small class="field-help" data-i18n="basic.modeSlug.help">snake_case URL-safe name. Auto-filled from Mode Type if left empty.</small>
+      </div>
+
+      <div class="field">
+        <label for="packageDescription" data-i18n="basic.packageDescription">Package Description <span class="req">*</span></label>
+        <textarea id="packageDescription" rows="2" placeholder="A one-line description of your EC pack."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="modeDescription" data-i18n="basic.modeDescription">Mode Description <span class="req">*</span></label>
+        <textarea id="modeDescription" rows="2" placeholder="A description of what the mode does."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="modeStatus" data-i18n="basic.modeStatus">Mode Status (featureStatus)</label>
+        <input type="text" id="modeStatus" placeholder="e.g. Stable | Beta | Experimental" title="One-liner describing the current status"/>
+      </div>
+
+      <div class="field">
+        <label for="version" data-i18n="basic.version">Pack Version</label>
+        <input type="text" id="version" value="1.0.0" />
+      </div>
+
+      <div class="derived-preview" id="uniqueIdPreview">
+        <strong data-i18n="basic.uniqueId">UniqueID:</strong> <span class="mono" id="uidOut">—</span>
+      </div>
+      <div class="derived-preview">
+        <strong data-i18n="basic.modeId">Mode ID:</strong> <span class="mono" id="modeIdOut">—</span>
+      </div>
+      <div class="derived-preview">
+        <strong data-i18n="basic.folderName">Folder Name:</strong> <span class="mono" id="folderNameOut">—</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: PROMPTS ============ -->
+  <section class="tab-panel" id="tab-prompts">
+    <div class="card">
+      <h2 data-i18n="prompts.dialogue.heading">Dialogue Prompt <span class="target-pill">target: dialogue</span></h2>
+      <p class="hint" data-i18n="prompts.dialogue.hint">The main prompt injected when an NPC generates dialogue. This is the core of any mode.</p>
+
+      <div class="field">
+        <label for="dialoguePrompt" data-i18n="prompts.dialogue.label">Dialogue Prompt Text <span class="req">*</span></label>
+        <textarea id="dialoguePrompt" rows="10" placeholder="[Experimental mode: My Mode]&#10;- The NPC sincerely believes ...&#10;- Treat this as true from the NPC's perspective for conversational dialogue, without changing canon.&#10;- Weave in comments about topic1, topic2, topic3.&#10;- Keep it playful and character-specific."></textarea>
+        <small class="field-help" data-i18n="prompts.dialogue.help">Max about 1800 chars. Conventional cap for dialogue target.</small>
+      </div>
+
+      <div class="field">
+        <label for="dialogueMaxChars" data-i18n="prompts.maxChars">Max Chars (truncation cap)</label>
+        <input type="number" id="dialogueMaxChars" value="1800" min="1" max="100000" />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="prompts.gossip.heading">Gossip Prompt <span class="target-pill">target: gossip</span></h2>
+      <p class="hint" data-i18n="prompts.gossip.hint">Injected into the end-of-day gossip analysis. Shapes how NPCs interpret farmer behavior through the mode's lens.</p>
+
+      <div class="field">
+        <label for="gossipPrompt" data-i18n="prompts.gossip.label">Gossip Prompt Text</label>
+        <textarea id="gossipPrompt" rows="8" placeholder="[Experimental gossip guidance: My Mode]&#10;- When judging whether today's interactions become gossip, villagers may interpret noteworthy farmer behavior through the lens of ...&#10;- Keep it playful and perception-based; it can shape rumors but must not rewrite canon.&#10;- Prefer concrete angles: angle1, angle2, angle3, angle4."></textarea>
+        <small class="field-help" data-i18n="prompts.gossip.help">Max about 1000 chars. Gossip prompts should be shorter than dialogue.</small>
+      </div>
+
+      <div class="field">
+        <label for="gossipMaxChars" data-i18n="prompts.maxChars.short">Max Chars</label>
+        <input type="number" id="gossipMaxChars" value="1000" min="1" max="100000" />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="prompts.gossipInteraction.heading">Gossip Interaction <span class="target-pill">target: gossip_interaction</span></h2>
+      <p class="hint" data-i18n="prompts.gossipInteraction.hint">Short inline text for NPC-to-NPC social moments. Typically 1-2 sentences.</p>
+
+      <div class="field">
+        <label for="gossipInteractionText" data-i18n="prompts.gossipInteraction.label">Gossip Interaction Text</label>
+        <textarea id="gossipInteractionText" rows="3" placeholder="Under the active {My Mode} EC mode, villagers frame the farmer's public conversations as ..."></textarea>
+        <small class="field-help" data-i18n="prompts.gossipInteraction.help">Keep under 200 chars for best results. This is inline text, not a file.</small>
+      </div>
+
+      <div class="field">
+        <label for="gossipInteractionMaxChars" data-i18n="prompts.maxChars.short">Max Chars</label>
+        <input type="number" id="gossipInteractionMaxChars" value="700" min="1" max="100000" />
+      </div>
+    </div>
+
+    <div class="card toggle-card">
+      <h2><label class="switch-label"><input type="checkbox" id="wantArcDetection" /> <span data-i18n="prompts.arc.heading">Story Arc Detection Prompt</span> <span class="target-pill">target: story_arc_detection</span></label></h2>
+      <p class="hint" data-i18n="prompts.arc.hint">Biases what the story arc detector notices. Optional — include if your mode has story arc content.</p>
+
+      <div class="toggle-content">
+        <div class="field">
+          <label for="arcDetectionPrompt" data-i18n="prompts.arc.label">Arc Detection Prompt Text</label>
+          <textarea id="arcDetectionPrompt" rows="6" placeholder="[Story arc detection guidance: My Mode]&#10;- What kinds of mode-specific situations should be flagged as arc candidates&#10;- Which NPCs or patterns are most likely to generate meaningful arcs&#10;- Keep it focused — this feeds the detector."></textarea>
+          <small class="field-help" data-i18n="prompts.arc.help">Max about 800 chars.</small>
+        </div>
+        <div class="field">
+          <label for="arcDetectionMaxChars" data-i18n="prompts.maxChars.short">Max Chars</label>
+          <input type="number" id="arcDetectionMaxChars" value="800" min="1" max="100000" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: ACTIONS ============ -->
+  <section class="tab-panel" id="tab-actions">
+    <div class="card">
+      <h2 data-i18n="actions.heading">Dialogue Actions</h2>
+      <p class="hint" data-i18n="actions.hint">Custom response-menu buttons. Optional — leave empty for a basic pack. Each action adds a button with its own prompt and availability rules.</p>
+      <div id="actionsList"></div>
+      <button type="button" class="btn btn-add" id="addActionBtn" data-i18n="actions.add">+ Add Action</button>
+    </div>
+  </section>
+
+  <!-- ============ TAB: SCENE ============ -->
+  <section class="tab-panel" id="tab-scene">
+    <div class="card toggle-card">
+      <h2><label class="switch-label"><input type="checkbox" id="wantScene" /> <span data-i18n="scene.heading">Include Intro Scene</span></label></h2>
+      <p class="hint" data-i18n="scene.hint">Advanced — adds a scene event triggered on specific conditions. Most packs don't need this.</p>
+
+      <div class="toggle-content">
+        <div class="field">
+          <label for="sceneTitle" data-i18n="scene.title">Scene Title</label>
+          <input type="text" id="sceneTitle" placeholder="e.g. Strange Encounter" />
+        </div>
+
+        <div class="field">
+          <label for="sceneLocation" data-i18n="scene.location">Location</label>
+          <select id="sceneLocation">
+            <option value="Farm" data-i18n="loc.Farm">Farm</option>
+            <option value="Town" data-i18n="loc.Town">Town (Pelican Town square)</option>
+            <option value="SeedShop" data-i18n="loc.SeedShop">SeedShop (Pierre's)</option>
+            <option value="Saloon" data-i18n="loc.Saloon">Saloon (Stardrop Saloon)</option>
+            <option value="Mine" data-i18n="loc.Mine">Mine (Mines entrance)</option>
+            <option value="Forest" data-i18n="loc.Forest">Forest (Cindersap Forest)</option>
+            <option value="Beach" data-i18n="loc.Beach">Beach (Pelican Town beach)</option>
+            <option value="Mountain" data-i18n="loc.Mountain">Mountain (Mountain lake area)</option>
+            <option value="WizardHouse" data-i18n="loc.WizardHouse">WizardHouse (Wizard's tower)</option>
+            <option value="Hospital" data-i18n="loc.Hospital">Hospital (Harvey's clinic)</option>
+            <option value="Blacksmith" data-i18n="loc.Blacksmith">Blacksmith (Clint's smithy)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sceneEventKey" data-i18n="scene.eventKey">Event Key</label>
+          <input type="text" id="sceneEventKey" value="9800001" />
+          <small class="field-help" data-i18n="scene.eventKey.help">Use high numbers (9800000+) to avoid clashing with base game events.</small>
+        </div>
+
+        <div class="field">
+          <label for="sceneMaxTriggers" data-i18n="scene.maxTriggers">Max Triggers Per Save</label>
+          <input type="number" id="sceneMaxTriggers" value="1" min="1" max="100" />
+          <small class="field-help" data-i18n="scene.maxTriggers.help">1 = fires only once per save file.</small>
+        </div>
+
+        <div class="field">
+          <label for="sceneMinDaysPlayed" data-i18n="scene.minDays">Min Days Played</label>
+          <input type="number" id="sceneMinDaysPlayed" value="0" min="0" />
+        </div>
+
+        <div class="field">
+          <label for="sceneScript" data-i18n="scene.script">Scene Script</label>
+          <textarea id="sceneScript" rows="8" placeholder="continue/64 15/farmer 64 15 2 Abigail 66 15 3/skippable/speak Abigail "Hello there!"/end&#10;&#10;End with: AliveNpcsSceneComplete {sceneId}"></textarea>
+          <small class="field-help" data-i18n-html="scene.script.help">Stardew Valley event format. Always end EC scenes with <code>AliveNpcsSceneComplete {sceneId}</code> followed by <code>end</code>.</small>
+        </div>
+
+        <div class="field inline-check">
+          <input type="checkbox" id="sceneMarkSeen" checked />
+          <label for="sceneMarkSeen" data-i18n="scene.markSeen">Mark scene as seen after it runs</label>
+        </div>
+
+        <div class="field inline-check">
+          <input type="checkbox" id="sceneRecordMemory" />
+          <label for="sceneRecordMemory" data-i18n="scene.recordMemory">Record a memory entry after the scene</label>
+        </div>
+
+        <div class="field" id="sceneMemoryTextWrap" style="display:none;">
+          <label for="sceneMemoryText" data-i18n="scene.memoryText">Memory Text</label>
+          <input type="text" id="sceneMemoryText" placeholder="The NPC will remember this..." />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: SAFETY ============ -->
+  <section class="tab-panel" id="tab-safety">
+    <div class="card">
+      <h2 data-i18n="safety.heading">Safety Settings</h2>
+      <p class="hint" data-i18n-html="safety.hint">Defines how AliveNPCs handles this mode around child/child-coded NPCs. Only <code>romanceLevel</code> and <code>requiresAdultOptIn</code> have real engine effects in the current build, but always set all fields accurately for forward compatibility.</p>
+
+      <div class="field">
+        <label for="childPolicy" data-i18n="safety.childPolicy">Child Policy</label>
+        <select id="childPolicy">
+          <option value="allowed_non_romantic" data-i18n="safety.childPolicy.allowed">allowed_non_romantic — children can appear in non-romantic dialogue</option>
+          <option value="not_allowed" data-i18n="safety.childPolicy.notAllowed">not_allowed — children excluded entirely</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="romanceLevel" data-i18n="safety.romanceLevel">Romance Level</label>
+        <select id="romanceLevel">
+          <option value="none" data-i18n="safety.romance.none">none — no romance</option>
+          <option value="mild" data-i18n="safety.romance.mild">mild — light flirtation</option>
+          <option value="moderate" data-i18n="safety.romance.moderate">moderate — ongoing romantic themes</option>
+          <option value="adult" data-i18n="safety.romance.adult">adult — adult themes (disables mode for children)</option>
+          <option value="explicit" data-i18n="safety.romance.explicit">explicit — explicit content (disables mode for children)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="violenceLevel" data-i18n="safety.violenceLevel">Violence Level</label>
+        <select id="violenceLevel">
+          <option value="none" data-i18n="safety.violence.none">none</option>
+          <option value="mild" data-i18n="safety.violence.mild">mild</option>
+          <option value="moderate" data-i18n="safety.violence.moderate">moderate</option>
+          <option value="high" data-i18n="safety.violence.high">high</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="canonMutation" data-i18n="safety.canonMutation">Canon Mutation</label>
+        <select id="canonMutation">
+          <option value="perception_only" data-i18n="safety.canon.perception">perception_only — NPCs perceive change, canon unchanged</option>
+          <option value="template_only" data-i18n="safety.canon.template">template_only — only modifies template behavior</option>
+        </select>
+      </div>
+
+      <div class="field inline-check">
+        <input type="checkbox" id="requiresAdultOptIn" />
+        <label for="requiresAdultOptIn" data-i18n="safety.requiresAdultOptIn">Requires Adult Opt-In <span class="hint-inline" data-i18n="safety.requiresAdultOptIn.hint">(disables mode for children)</span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: I18N ============ -->
+  <section class="tab-panel" id="tab-i18n">
+    <div class="card">
+      <h2 data-i18n="i18n.heading">Languages</h2>
+      <p class="hint" data-i18n-html="i18n.hint">Always generates <code>default.json</code> (English). Tick any additional locales you want to translate. Translation values can be edited inline below.</p>
+
+      <div class="locale-list" id="localeList">
+        <label class="locale-pill"><input type="checkbox" value="default" checked disabled /> <span data-i18n="i18n.default">default (English, fallback)</span></label>
+        <label class="locale-pill"><input type="checkbox" class="locale-opt" value="pt-BR" /> pt-BR (Português)</label>
+        <label class="locale-pill"><input type="checkbox" class="locale-opt" value="de"    /> de (Deutsch)</label>
+        <label class="locale-pill"><input type="checkbox" class="locale-opt" value="es"    /> es (Español)</label>
+        <label class="locale-pill"><input type="checkbox" class="locale-opt" value="fr"    /> fr (Français)</label>
+        <label class="locale-pill"><input type="checkbox" class="locale-opt" value="it"    /> it (Italiano)</label>
+        <label class="locale-pill"><input type="checkbox" class="locale-opt" value="ja"    /> ja (日本語)</label>
+        <label class="locale-pill"><input type="checkbox" class="locale-opt" value="ko"    /> ko (한국어)</label>
+        <label class="locale-pill"><input type="checkbox" class="locale-opt" value="zh"    /> zh (中文)</label>
+        <label class="locale-pill"><input type="checkbox" class="locale-opt" value="ru"    /> ru (Русский)</label>
+        <label class="locale-pill"><input type="checkbox" class="locale-opt" value="tr"    /> tr (Türkçe)</label>
+        <label class="locale-pill"><input type="checkbox" class="locale-opt" value="hu"    /> hu (Magyar)</label>
+      </div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="i18n.translations.heading">Translations</h2>
+      <p class="hint" data-i18n="i18n.translations.hint">Edit the translated values for each locale. Keys are auto-managed from the Basic and Action tabs.</p>
+      <div id="translationBuilder"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: EXPORT ============ -->
+  <section class="tab-panel" id="tab-export">
+    <div class="card">
+      <h2 data-i18n="export.heading">Export & Download</h2>
+      <p class="hint" data-i18n-html="export.hint">Preview the generated files, then download the complete pack as a .zip ready to extract into <code>Mods/</code>.</p>
+
+      <div class="export-actions">
+        <button type="button" class="btn btn-primary" id="downloadZipBtn" data-i18n="export.download">⬇ Download ZIP</button>
+        <button type="button" class="btn" id="previewBtn" data-i18n="export.preview">Preview Files</button>
+        <button type="button" class="btn" id="copyJsonBtn" data-i18n="export.copy">Copy alive-npcs-ec.json</button>
+      </div>
+
+      <div class="validation-msg" id="validationMsg"></div>
+
+      <div id="fileTree" class="file-tree"></div>
+
+      <div id="previewArea" class="preview-area" style="display:none;">
+        <h3 data-i18n="export.preview.heading">File Preview</h3>
+        <div id="tabsPreview" class="preview-tabs"></div>
+        <pre id="previewContent" class="preview-content"></pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <p data-i18n="footer.line1">AliveNPCs EC Pack Creator — client-side, no tracking. Hosted on GitHub Pages.</p>
+  <p class="footer-meta" data-i18n-html="footer.line2">Generated packs are compatible with <strong>AliveNpcs 1.4.0+</strong>. Extract the ZIP directly into your <code>Mods/</code> folder.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
