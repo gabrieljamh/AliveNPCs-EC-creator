@@ -25,6 +25,7 @@ const ids = [
   'dialoguePrompt','dialogueMaxChars','gossipPrompt','gossipMaxChars',
   'gossipInteractionText','gossipInteractionMaxChars',
   'wantArcDetection','arcDetectionPrompt','arcDetectionMaxChars',
+  'wantGreeting','greetingPrompt','greetingMaxChars',
   'actionsList','addActionBtn',
   'wantScene','sceneTitle','sceneLocation','sceneEventKey','sceneMaxTriggers',
   'sceneScript','sceneMarkSeen','sceneRecordMemory','sceneMemoryTextWrap','sceneMemoryText','sceneMinDaysPlayed',
@@ -100,6 +101,7 @@ elById.gossipMaxChars.value = '1000';
 elById.gossipInteractionText.value = 'Villagers view farmer convos as witch gatherings.';
 elById.gossipInteractionMaxChars.value = '700';
 elById.wantArcDetection.checked = false;
+elById.wantGreeting.checked = false;
 elById.wantScene.checked = false;
 elById.childPolicy.value = 'allowed_non_romantic';
 elById.romanceLevel.value = 'none';
@@ -184,6 +186,26 @@ check('arc detection promptBlock added', ec2.modes[0].promptBlocks.length === 4 
 const files2 = api.collectFiles();
 check('arc detection txt file present', !!files2['prompts/witch_mode_arc_detection.txt']);
 
+// --- Test greeting target (new in 1.4.7) ---
+elById.wantArcDetection.checked = true; // keep arc on — must coexist
+elById.wantGreeting.checked = true;
+elById.greetingPrompt.value = '[Greeting override: Witch Mode]\n- You and the farmer were close before you left.';
+elById.greetingMaxChars.value = '800';
+const ec4 = api.buildECPack();
+check('greeting promptBlock added (5 total)', ec4.modes[0].promptBlocks.length === 5, JSON.stringify(ec4.modes[0].promptBlocks.map(p=>p.target)));
+check('greeting promptBlock target', ec4.modes[0].promptBlocks[4].target === 'greeting');
+check('greeting promptBlock path', ec4.modes[0].promptBlocks[4].path === 'prompts/witch_mode_greeting.txt', ec4.modes[0].promptBlocks[4].path);
+check('greeting promptBlock maxChars 800', ec4.modes[0].promptBlocks[4].maxChars === 800);
+check('dialogue + greeting + arc coexist order', JSON.stringify(ec4.modes[0].promptBlocks.map(p=>p.target)) === JSON.stringify(['dialogue','gossip','gossip_interaction','story_arc_detection','greeting']));
+const files4 = api.collectFiles();
+check('greeting prompt txt file present', !!files4['prompts/witch_mode_greeting.txt'], Object.keys(files4).filter(p=>p.includes('greeting')));
+check('greeting prompt file content matches', files4['prompts/witch_mode_greeting.txt'].includes('Greeting override'));
+// turn greeting off — verify it removes block + file
+elById.wantGreeting.checked = false;
+const ec4b = api.buildECPack();
+check('greeting off removes promptBlock', !ec4b.modes[0].promptBlocks.some(p => p.target === 'greeting'));
+check('greeting off removes txt file', !api.collectFiles()['prompts/witch_mode_greeting.txt']);
+
 // --- Test scene toggle ---
 elById.wantScene.checked = true;
 elById.sceneTitle.value = 'Strange Encounter';
@@ -218,6 +240,8 @@ if (api.t && api.applyUiLang) {
   check('t en tab.basic', global.t('tab.basic') === '1. Basics');
   check('t en validation.ok', global.t('validation.ok') === '✓ All required fields filled. Pack looks good.');
   check('t en interpolation errorsPrefix', global.t('validation.errorsPrefix', { n: 3 }) === '⚠ 3 issue(s):');
+  check('t en greeting.heading', global.t('prompts.greeting.heading') === 'Greeting Override Prompt');
+  check('t en greeting.help', global.t('prompts.greeting.help') === "Max about 800 chars. Stated relationship overrides the stranger assumption; mode's dialogue voice still applies.");
   // pt-BR
   global.applyUiLang('pt-BR');
   check('t pt app.title', global.t('app.title') === 'Criador de Pacotes EC (sem DLL)');
@@ -229,9 +253,12 @@ if (api.t && api.applyUiLang) {
   check('t pt scene.location label', global.t('scene.location') === 'Local');
   check('t pt loc.Beach', global.t('loc.Beach') === 'Praia (Praia de Pelican Town)');
   check('t pt safety.romance.adult', global.t('safety.romance.adult') === 'adult — temas adultos (desativa o modo para crianças)');
+  check('t pt greeting.heading', global.t('prompts.greeting.heading') === 'Prompt de Sobrescrever Saudação');
+  check('t pt greeting.label', global.t('prompts.greeting.label') === 'Texto do Prompt de Sobrescrever Saudação');
   // back to english, verify lookup reverses
   global.applyUiLang('en');
   check('t en restored tab.basic', global.t('tab.basic') === '1. Basics');
+  check('t en restored greeting.heading', global.t('prompts.greeting.heading') === 'Greeting Override Prompt');
 } else {
   failures++; console.error('FAIL: t()/applyUiLang not exposed for testing');
 }

@@ -209,6 +209,7 @@ function getBasics() {
   const dialoguePromptPath = `prompts/${modeSlug}.txt`;
   const gossipPromptPath = `prompts/${modeSlug}_gossip.txt`;
   const arcDetectionPath = `prompts/${modeSlug}_arc_detection.txt`;
+  const greetingPath = `prompts/${modeSlug}_greeting.txt`;
 
   return {
     authorName, modeName, modeTitle, modeSlug,
@@ -218,7 +219,7 @@ function getBasics() {
     modeDescription: $('modeDescription').value.trim(),
     modeStatus: $('modeStatus').value.trim() || 'Experimental',
     version: $('version').value.trim() || '1.0.0',
-    dialoguePromptPath, gossipPromptPath, arcDetectionPath
+    dialoguePromptPath, gossipPromptPath, arcDetectionPath, greetingPath
   };
 }
 
@@ -352,6 +353,10 @@ function buildECPack() {
     promptBlocks.push({ path: b.arcDetectionPath, maxChars: parseInt($('arcDetectionMaxChars').value) || 800, target: 'story_arc_detection' });
   }
 
+  if ($('wantGreeting').checked) {
+    promptBlocks.push({ path: b.greetingPath, maxChars: parseInt($('greetingMaxChars').value) || 800, target: 'greeting' });
+  }
+
   const dialogueActions = actions.map(a => {
     const slug = a.actionSlug || (a.actionName ? toSnakeCase(a.actionName) : 'action');
     const actId = `${b.uniqueId}/${a.actionName || 'Action'}`;
@@ -477,6 +482,9 @@ function collectFiles() {
   files[b.gossipPromptPath] = $('gossipPrompt').value || '';
   if ($('wantArcDetection').checked) {
     files[b.arcDetectionPath] = $('arcDetectionPrompt').value || '';
+  }
+  if ($('wantGreeting').checked) {
+    files[b.greetingPath] = $('greetingPrompt').value || '';
   }
   // action prompts
   actions.forEach(a => {
@@ -684,10 +692,10 @@ $('romanceLevel').value = 'none';
 $('violenceLevel').value = 'none';
 $('canonMutation').value = 'perception_only';
 
-// Hook change events to refresh derived previews and translations
+ // Hook change events to refresh derived previews and translations
 ['authorName','modeName','modeTitle','modeSlug','packageDescription','modeDescription','modeStatus','version',
- 'dialoguePrompt','gossipPrompt','gossipInteractionText','arcDetectionPrompt',
- 'wantArcDetection','wantScene','sceneTitle','sceneLocation','sceneEventKey',
+ 'dialoguePrompt','gossipPrompt','gossipInteractionText','arcDetectionPrompt','greetingPrompt',
+ 'wantArcDetection','wantGreeting','wantScene','sceneTitle','sceneLocation','sceneEventKey',
  'sceneMaxTriggers','sceneScript','sceneRecordMemory','sceneMemoryText','sceneMinDaysPlayed',
  'childPolicy','romanceLevel','violenceLevel','canonMutation','requiresAdultOptIn'
 ].forEach(id => {
@@ -749,6 +757,11 @@ const STRINGS = {
     'prompts.arc.hint': 'Biases what the story arc detector notices. Optional — include if your mode has story arc content.',
     'prompts.arc.label': 'Arc Detection Prompt Text',
     'prompts.arc.help': 'Max about 800 chars.',
+
+    'prompts.greeting.heading': 'Greeting Override Prompt',
+    'prompts.greeting.hint': "Overrides the stranger/introduction greeting (used when the farmer and NPC have no history). Ideal for return/comeback modes where the NPC actually knows the player. New in AliveNpcs 1.4.7.",
+    'prompts.greeting.label': 'Greeting Override Prompt Text',
+    'prompts.greeting.help': "Max about 800 chars. Stated relationship overrides the stranger assumption; mode's dialogue voice still applies.",
 
     'actions.heading': 'Dialogue Actions',
     'actions.hint': 'Custom response-menu buttons. Optional — leave empty for a basic pack. Each action adds a button with its own prompt and availability rules.',
@@ -909,6 +922,11 @@ const STRINGS = {
     'prompts.arc.hint': 'Influencia o que o detector de arcos nota. Opcional — inclua se seu modo tiver conteúdo de arco narrativo.',
     'prompts.arc.label': 'Texto do Prompt de Detecção de Arco',
     'prompts.arc.help': 'Máx. cerca de 800 caracteres.',
+
+    'prompts.greeting.heading': 'Prompt de Sobrescrever Saudação',
+    'prompts.greeting.hint': 'Sobrescreve a saudação de estranhos/apresentação (usada quando o jogador e o NPC não têm histórico). Ideal para modos de retorno/reaparecimento em que o NPC já conhece o jogador. Novo no AliveNpcs 1.4.7.',
+    'prompts.greeting.label': 'Texto do Prompt de Sobrescrever Saudação',
+    'prompts.greeting.help': "Máx. cerca de 800 caracteres. O relacionamento declarado sobrescreve a suposição de estranho; a voz de diálogo do modo ainda se aplica.",
 
     'actions.heading': 'Ações de Diálogo',
     'actions.hint': 'Botões personalizados no menu de resposta. Opcional — deixe vazio para um pacote básico. Cada ação adiciona um botão com seu próprio prompt e regras de disponibilidade.',
